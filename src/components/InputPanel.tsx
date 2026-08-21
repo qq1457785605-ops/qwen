@@ -21,7 +21,6 @@ export const CITIES: { name: string; lng: number }[] = [
 ];
 
 const PRESETS: Subject[] = [
-  { name: "吴一波", date: "1998-04-12", time: "14:00", lng: 116.4, gender: "male" },
   { name: "林晚晴", date: "1992-09-08", time: "06:30", lng: 113.26, gender: "female" },
   { name: "陈砚舟", date: "1985-11-21", time: "23:30", lng: 121.47, gender: "male" },
 ];

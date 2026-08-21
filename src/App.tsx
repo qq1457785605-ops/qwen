@@ -73,7 +73,7 @@ function SkyRing({ className = "" }: { className?: string }) {
 }
 
 export default function App() {
-  const [subject, setSubject] = useState<Subject>({ name: "吴一波", date: "1998-04-12", time: "14:00", lng: 116.4, gender: "male" });
+  const [subject, setSubject] = useState<Subject>({ name: "", date: "", time: "", lng: 116.4, gender: "male" });
   const [result, setResult] = useState<Result | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
   const [generating, setGenerating] = useState(false);
@@ -132,13 +132,6 @@ export default function App() {
       if (tokenRef.current === token) setGenerating(false);
     }
   }, [factsKey]);
-
-  // 首次载入：以示例档案自动起盘
-  useEffect(() => {
-    const t = setTimeout(() => generate(subject), 420);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // 事实核对持久化
   useEffect(() => {
