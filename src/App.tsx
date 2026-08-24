@@ -128,6 +128,11 @@ export default function App() {
         const stored = localStorage.getItem(factsKey(s));
         setFacts(stored ? (JSON.parse(stored) as FactItem[]) : []);
       } catch { setFacts([]); }
+    } catch (err) {
+      if (tokenRef.current === token) {
+        push(`✗ 排盘中止：${err instanceof Error ? err.message : "未知错误"}（请核对日期是否越界，或更换出生时间重试）`);
+      }
+      console.error(err);
     } finally {
       if (tokenRef.current === token) setGenerating(false);
     }

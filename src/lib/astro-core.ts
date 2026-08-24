@@ -246,12 +246,11 @@ export function computeBazi(name: string, bjMs: number, lng: number, gender: "ma
   // 时柱
   const hourBranch = hour >= 23 || hour < 1 ? 0 : Math.floor((hour + 1) / 2);
   const hourStem = mod((dayStem % 5) * 2 + hourBranch, 10);
-  const hourGz = hourStem * 6 % 60; // placeholder replaced below
-  const hourGzReal = (() => { // 干支序号：同余方程组 n%10=stem, n%12=branch
+  // 干支序号：同余方程组 n%10=stem, n%12=branch
+  const hourGzReal = (() => {
     for (let n = 0; n < 60; n++) if (n % 10 === hourStem && n % 12 === hourBranch) return n;
     return 0;
   })();
-  void hourGz;
 
   // 月柱（节气定界）
   const jies = jieListAround(tst.bjMs);
@@ -261,7 +260,9 @@ export function computeBazi(name: string, bjMs: number, lng: number, gender: "ma
     if (jies[i].bjMs <= tst.bjMs) prev = jies[i];
     if (jies[i].bjMs > tst.bjMs && next === jies[jies.length - 1] && jies[i].bjMs > prev.bjMs) { next = jies[i]; break; }
   }
-  const baziYear = prev.name === "小寒" ? prev.year - 1 : prev.year;
+  // 小寒项虽由 termJD(yy, 285) 收敛于次年正月，但其 .year 仍为 yy，
+  // 恰好等于该区间（小寒～立春前）的命理年，故统一取 prev.year。
+  const baziYear = prev.year;
   const yearGz = mod(baziYear - 4, 60);
   const yearStem = yearGz % 10;
   const monthBranch = prev.month;
@@ -273,8 +274,9 @@ export function computeBazi(name: string, bjMs: number, lng: number, gender: "ma
   const refMs = dir === 1 ? next.bjMs : prev.bjMs;
   const ageDays = Math.abs(refMs - tst.bjMs) / 86400000;
   const startAge = ageDays / 3;
-  const startAgeYears = Math.floor(startAge);
-  const startAgeMonths = Math.round((startAge - startAgeYears) * 12);
+  let startAgeYears = Math.floor(startAge);
+  let startAgeMonths = Math.round((startAge - startAgeYears) * 12);
+  if (startAgeMonths === 12) { startAgeYears += 1; startAgeMonths = 0; }
   const birthYear = new Date(bjMs).getUTCFullYear();
   const dayunStartYear = birthYear + Math.round(startAge);
 
@@ -364,7 +366,7 @@ export function computeBazi(name: string, bjMs: number, lng: number, gender: "ma
     ji = [(dm + 1) % 5, (dm + 2) % 5, (dm + 3) % 5];
   } else {
     xi = ratio >= 0.5 ? [(dm + 2) % 5, (dm + 1) % 5] : [(dm + 4) % 5, dm];
-    ji = xi === undefined ? [] : [0, 1, 2, 3, 4].filter((e) => !xi.includes(e)).slice(0, 2);
+    ji = [0, 1, 2, 3, 4].filter((e) => !xi.includes(e)).slice(0, 2);
   }
 
   return {
@@ -400,7 +402,6 @@ export function liunianOf(year: number, dayGz: number, dayunGz: number | null): 
   const branchMainGod = tenGod(dayStem, HIDDEN[branch][0].g);
   const tags: string[] = [];
   relationOf(branch, dayBranch).forEach((r) => tags.push(r + "日支"));
-  relationOf(branch, dayGz % 12).length; // noop
   relationOf(stem, dayStem).forEach((r) => { if (r === "伏吟") tags.push("干同"); });
   if (dayunGz !== null) {
     relationOf(branch, dayunGz % 12).forEach((r) => tags.push(r + "运支"));
@@ -434,7 +435,7 @@ export function todayInfo() {
   for (const j of jies) if (j.bjMs <= nowBj) prev = j;
   const jianchu = JIANCHU[mod((dayGz % 12) - prev.month, 12)];
   const monthGz = (() => {
-    const yearGz = mod((prev.name === "小寒" ? prev.year - 1 : prev.year) - 4, 60);
+    const yearGz = mod(prev.year - 4, 60);
     const ms = mod((yearGz % 10) % 5 * 2 + 2 + mod(prev.month - 2, 12), 10);
     for (let n = 0; n < 60; n++) if (n % 10 === ms && n % 12 === prev.month) return n;
     return 0;
